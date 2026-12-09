@@ -6,7 +6,7 @@ export default {
   tabWidth: 2,
   trailingComma: "es5",
   printWidth: 80,
-  plugins: ["prettier-plugin-tailwindcss"],
+  plugins: ["prettier-plugin-tailwindcss", "prettier-plugin-packagejson"],
   tailwindStylesheet: "packages/ui/src/styles/globals.css",
   tailwindFunctions: ["cn", "cva"],
   arrowParens: "always",
