@@ -1,22 +1,17 @@
-import pluginReactHooks from "eslint-plugin-react-hooks"
-import globals from "globals"
+import { defineConfig } from 'eslint/config';
+import react from 'eslint-plugin-react';
+import reactHooks from 'eslint-plugin-react-hooks';
 
-import { config as baseConfig } from "./base.js"
+import { config as baseConfig } from './base.js';
 
-/**
- * A custom ESLint configuration for libraries that use React.
- *
- * @type {import("eslint").Linter.Config[]}
- */
-export const config = [
+export { createAbsoluteImportsConfig } from './base.js';
+
+export const config = defineConfig([
   ...baseConfig,
+  react.configs.flat.recommended ?? {},
+  react.configs.flat['jsx-runtime'] ?? {},
+  reactHooks.configs.flat.recommended ?? {},
   {
-    languageOptions: {
-      globals: {
-        ...globals.serviceworker,
-        ...globals.browser,
-      },
-    },
+    settings: { react: { version: 'detect' } },
   },
-  pluginReactHooks.configs.flat.recommended,
-]
+]);

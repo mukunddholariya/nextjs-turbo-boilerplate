@@ -1,4 +1,9 @@
-import { nextJsConfig } from "@workspace/eslint-config/next-js"
+import {
+  createAbsoluteImportsConfig,
+  nextJsConfig,
+} from '@workspace/eslint-config/next';
 
 /** @type {import("eslint").Linter.Config} */
-export default nextJsConfig
+const config = [...nextJsConfig, createAbsoluteImportsConfig({ alias: '@/*' })];
+
+export default config;

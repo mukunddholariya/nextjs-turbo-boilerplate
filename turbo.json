@@ -8,13 +8,31 @@
       "outputs": [".next/**", "!.next/cache/**", "!.next/dev/**"]
     },
     "lint": {
-      "dependsOn": ["^lint"]
+      "dependsOn": ["^lint"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "packages/eslint-config/**",
+        "**/eslint.config.*",
+        "prettier.config.*"
+      ]
     },
-    "format": {
-      "dependsOn": ["^format"]
+    "lint:fix": {
+      "cache": false,
+      "dependsOn": ["^lint"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "packages/eslint-config/**",
+        "**/eslint.config.*",
+        "prettier.config.*"
+      ]
     },
     "typecheck": {
-      "dependsOn": ["^typecheck"]
+      "dependsOn": ["^typecheck"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "packages/typescript-config/**",
+        "**/tsconfig*.json"
+      ]
     },
     "dev": {
       "cache": false,

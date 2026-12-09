@@ -1,40 +1,20 @@
-import { globalIgnores } from "eslint/config"
-import pluginNext from "@next/eslint-plugin-next"
-import pluginReactHooks from "eslint-plugin-react-hooks"
-import globals from "globals"
+import { defineConfig } from 'eslint/config';
+import nextVitals from 'eslint-config-next/core-web-vitals';
+import nextTypescript from 'eslint-config-next/typescript';
 
-import { config as baseConfig } from "./base.js"
+import { config as baseConfig } from './base.js';
 
-/**
- * A custom ESLint configuration for libraries that use Next.js.
- *
- * @type {import("eslint").Linter.Config[]}
- */
-export const nextJsConfig = [
+export { createAbsoluteImportsConfig } from './base.js';
+
+export const nextJsConfig = defineConfig([
   ...baseConfig,
-  globalIgnores([
-    // Default ignores of eslint-config-next:
-    ".next/**",
-    "out/**",
-    "build/**",
-    "next-env.d.ts",
-  ]),
+  ...nextVitals,
+  ...nextTypescript,
   {
-    languageOptions: {
-      globals: {
-        ...globals.browser,
-        ...globals.serviceworker,
-      },
-    },
-  },
-  {
-    plugins: {
-      "@next/next": pluginNext,
-    },
+    name: 'x/unused-imports/next-overrides',
     rules: {
-      ...pluginNext.configs.recommended.rules,
-      ...pluginNext.configs["core-web-vitals"].rules,
+      'no-unused-vars': 'off',
+      '@typescript-eslint/no-unused-vars': 'off',
     },
   },
-  pluginReactHooks.configs.flat.recommended,
-]
+]);
