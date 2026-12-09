@@ -34,8 +34,10 @@ Purpose	Command
 Lint everything	turbo run lint
 Lint and auto-fix	turbo run lint:fix
 Type check	turbo run typecheck
-Check formatting	format:check script (Prettier)
-Format	format script (Prettier)
+Format whole repo	<pm> run format from the root (Prettier, writes)
+Check formatting, whole repo	<pm> run format:check from the root
+Format one workspace	<pm> --filter <workspace> format, turbo run format --filter=<workspace>, or <pm> run format inside the workspace
+Check formatting, one workspace	the same with format:check
 Build	turbo run build
 
 Use the repo's scripts (<pm> run <script>) rather than guessing. If a script listed here does not exist, tell the user instead of inventing one.
@@ -62,26 +64,43 @@ React and React Hooks rules for React packages
 eslint-plugin-import-x (small rule set)
 eslint-plugin-unused-imports
 eslint-config-prettier last, which only disables conflicting rules
+
+Import the shared config through @workspace/eslint-config/base, @workspace/eslint-config/next or @workspace/eslint-config/react-internal. The old @workspace/eslint-config/next-js path no longer exists.
+
+Hard bans (lint errors)
+
+These are enforced as errors. Write code that complies from the start:
+
+No namespace import of React. Both import * as React from "react" and import type * as React from "react" are forbidden. Use named imports, with types in their own import type statement: import { useState, Component } from "react" and import type { ComponentProps, ReactNode } from "react". So React.Component becomes Component.
+No React. prefix in code or types (React.useState, React.ReactNode, React.ComponentProps). Import the name instead. The new JSX transform means React does not need to be imported just for JSX.
+No classic loops: for (;;), while, do...while, continue and with. Use for...of, for...in, or array methods (map, filter, reduce, some, every, find, flatMap) instead.
+No relative imports (./x, ../x) in TypeScript files. Use the workspace alias (see section 5).
+No underscore-dangling identifiers except _id (no-underscore-dangle). Prefixing an unused function parameter with _ is allowed. Variables must not start with _; remove unused variables instead.
+
+The only exception is shadcn-generated code in packages/ui/src/components/**, where the React namespace rules (1 and 2) are lifted (see section 8). Everything else, including my own components inside packages/ui, follows the full rules.
+
 Do
 Fix lint problems by changing the code.
 Use eslint --fix for auto-fixable issues.
-Prefix intentionally unused variables or arguments with _ (for example _event).
-Use import type { ... } or inline type imports for type-only imports (consistent-type-imports).
+Prefix intentionally unused function parameters with _ (for example _event). Remove unused variables instead of prefixing them.
+Write type-only imports as a separate top-level statement, for example import type { Layout } from "@repo/types";. Do not use inline type specifiers (import { useState, type ReactNode } from "react"); both consistent-type-imports (separate style) and import-x/consistent-type-specifier-style (prefer-top-level) are errors. A value import and an import type from the same module are two separate statements, and that is correct.
 Keep imports free of duplicates.
 Do not
 Do not add eslint-disable comments to silence a rule unless there is no reasonable code fix. If you must, disable the single rule on the single line and add a short reason: // eslint-disable-next-line <rule> -- <reason>.
 Do not weaken, remove or reorder rules in packages/eslint-config to make your change pass.
-Do not add eslint-config-airbnb-extended, eslint-plugin-unicorn, eslint-plugin-promise, or eslint-plugin-prettier. They were deliberately left out to avoid friction.
+Do not add eslint-config-airbnb-extended, eslint-plugin-unicorn, eslint-plugin-promise, eslint-plugin-only-warn or eslint-plugin-prettier. They were deliberately left out. only-warn would turn the hard bans above into warnings.
 Do not turn on typescript-eslint strict or type-checked presets, or type-aware linting, unless the user asks.
+Do not change the order of configs in packages/eslint-config. Third-party presets (eslint-config-next, typescript-eslint, React plugins) can re-enable rules, so the project rule blocks (projectRules: import-x, unused-imports, general rules, restricted syntax) must stay after all presets, with eslint-config-prettier last. For example, the Next.js TypeScript preset turns @typescript-eslint/no-unused-vars back on if it comes after the unused-imports config.
+After any change to the ESLint config or its presets, verify the effective config with eslint --print-config <file> (for one file in apps/web and one in packages/ui), not just the source. Confirm @typescript-eslint/no-unused-vars is off and unused-imports/no-unused-imports is an error.
 Do not leave unused imports or unused variables in the code.
 Do not use legacy .eslintrc* files. This repo uses flat config only (eslint.config.js).
 Do not use next lint. Lint scripts use eslint ..
 5. Imports
-Prefer absolute imports over parent-relative imports.
+Always use absolute imports. Relative imports are not allowed.
 In apps/web: use @/...
 In packages/ui: use @workspace/ui/...
-../ imports are discouraged (lint warning). ./ imports to a file in the same folder are allowed.
-Import shared UI from the workspace package, for example import { Button } from '@workspace/ui/components/button'. Never import from another workspace using a relative path (../../packages/ui/...).
+Both ../ and ./ imports are lint errors in TypeScript files (no-restricted-imports). This includes same-folder imports and side-effect imports like import "./globals.css".
+Import shared UI from the workspace package, for example import { Button } from "@workspace/ui/components/button". Never import from another workspace using a relative path (../../packages/ui/...).
 Do not import from a package that is not declared in the current workspace's package.json (import-x/no-extraneous-dependencies). If you need a new dependency, add it to the correct workspace (see section 9).
 Do not create circular imports between workspaces.
 Remove unused imports. eslint --fix does this automatically (unused-imports/no-unused-imports).
@@ -96,14 +115,23 @@ Shared tsconfig bases come from @workspace/typescript-config. Extend them, do no
 Keep path aliases in each workspace's tsconfig.json consistent with section 5. Do not add new aliases without being asked.
 Every workspace must keep a working typecheck script (tsc --noEmit).
 7. Formatting (Prettier)
-Prettier is the only formatter. It runs separately from ESLint.
-One shared config at the repo root (prettier.config.js) and a .prettierignore. Do not add per-workspace Prettier configs and do not change formatting options without being asked.
-Do not hand-format code against Prettier's output (spacing, quotes, trailing commas, line width).
-Do not add Prettier as an ESLint rule.
+Prettier is the only formatter. It runs separately from ESLint (CLI, editor, optionally lint-staged). ESLint uses eslint-config-prettier only to disable conflicting rules. Never add eslint-plugin-prettier or a prettier/prettier ESLint rule.
+One shared config at the repo root (prettier.config.js, ESM) plus a root .prettierignore and .editorconfig. Do not add per-workspace Prettier configs and do not change formatting options without being asked.
+Current style (prettier.config.js is the source of truth if it differs): LF line endings, semicolons, double quotes (singleQuote: false), 2-space indent, printWidth 80, trailingComma: 'es5', always-parenthesized arrow params.
+prettier-plugin-tailwindcss sorts Tailwind classes, including inside cn(...) and cva(...). Do not hand-sort classes and do not remove the plugin. It must stay last in the plugins array.
+Do not add an import-sorting plugin, and do not manually reorder imports to match a preferred style.
+Use double quotes in all code (strings, imports, JSX attributes). Do not write single-quoted strings by hand; Prettier would rewrite them anyway.
+Do not hand-format code against Prettier's output (spacing, quotes, commas, line width, class order). Run the formatter instead: format for write, format:check to verify.
+After editing files, run Prettier on the files you changed (prettier --write <files>) or the format script of the affected workspace. Do not run the repo-wide format as part of an unrelated change, so the diff stays focused. Use the root format only when the task is about formatting.
+Workspace format scripts pass --ignore-path ../../.prettierignore, because Prettier only reads .prettierignore from the current directory. Keep that flag, and add the same scripts to any new workspace.
+Do not reformat generated shadcn components by hand. Let Prettier handle them, and do not add them to .prettierignore to avoid formatting.
+Lockfiles, .next, .turbo, dist, coverage and other generated output stay in .prettierignore. Do not format them.
+Editor settings live in .vscode/settings.json (format on save, 2-space indent, LF line endings, final newline, trimmed trailing whitespace, Prettier as default formatter, ESLint fix on save). Do not remove or change these keys, and merge into the file instead of overwriting it. There is no .editorconfig; do not add one unless asked.
 8. shadcn/ui and packages/ui rules
 Components in packages/ui/src/components are mostly generated by the shadcn CLI. Add them with the CLI (shadcn add <component>, run in the correct workspace as described in the shadcn monorepo docs) instead of writing them by hand.
 Do not rewrite or restyle generated components just to satisfy lint or taste. If lint complains about generated code, fix the config with a narrow override, or tell the user. Do not mass-edit generated files.
-Patterns such as React.forwardRef, React.ComponentProps and spread props are normal in shadcn code and are allowed.
+Generated files in packages/ui/src/components/** may keep import * as React from "react", React.forwardRef and React.ComponentProps. The React namespace rules are lifted only there (narrow override in packages/ui). All other rules, including the loop ban and the relative-import ban, still apply.
+Your own code, including your own components in packages/ui, must use named React imports. Do not copy the generated style into hand-written code.
 Custom, project-specific components go in a clearly separate place from generated ones when possible, so regeneration does not overwrite them.
 Use the cn helper from @workspace/ui/lib/utils for class names. Do not duplicate it.
 Styling uses Tailwind. Do not add a second styling system.

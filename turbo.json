@@ -26,6 +26,9 @@
         "prettier.config.*"
       ]
     },
+    "format": {
+      "cache": false
+    },
     "typecheck": {
       "dependsOn": ["^typecheck"],
       "inputs": [

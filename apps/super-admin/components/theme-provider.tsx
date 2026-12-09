@@ -1,12 +1,13 @@
-'use client';
+"use client";
 
-import * as React from 'react';
-import { ThemeProvider as NextThemesProvider, useTheme } from 'next-themes';
+import { useEffect } from "react";
+import type { ComponentProps } from "react";
+import { ThemeProvider as NextThemesProvider, useTheme } from "next-themes";
 
 function ThemeProvider({
   children,
   ...props
-}: React.ComponentProps<typeof NextThemesProvider>) {
+}: ComponentProps<typeof NextThemesProvider>) {
   return (
     <NextThemesProvider
       attribute="class"
@@ -28,16 +29,16 @@ function isTypingTarget(target: EventTarget | null) {
 
   return (
     target.isContentEditable ||
-    target.tagName === 'INPUT' ||
-    target.tagName === 'TEXTAREA' ||
-    target.tagName === 'SELECT'
+    target.tagName === "INPUT" ||
+    target.tagName === "TEXTAREA" ||
+    target.tagName === "SELECT"
   );
 }
 
 function ThemeHotkey() {
   const { resolvedTheme, setTheme } = useTheme();
 
-  React.useEffect(() => {
+  useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
       if (event.defaultPrevented || event.repeat) {
         return;
@@ -47,7 +48,7 @@ function ThemeHotkey() {
         return;
       }
 
-      if (event.key.toLowerCase() !== 'd') {
+      if (event.key.toLowerCase() !== "d") {
         return;
       }
 
@@ -55,13 +56,13 @@ function ThemeHotkey() {
         return;
       }
 
-      setTheme(resolvedTheme === 'dark' ? 'light' : 'dark');
+      setTheme(resolvedTheme === "dark" ? "light" : "dark");
     }
 
-    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener("keydown", onKeyDown);
 
     return () => {
-      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener("keydown", onKeyDown);
     };
   }, [resolvedTheme, setTheme]);
 

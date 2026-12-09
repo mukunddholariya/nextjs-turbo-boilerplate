@@ -1,9 +1,11 @@
 dist/
+build/
 node_modules/
 .next/
 .turbo/
 coverage/
+.vercel/
+next-env.d.ts
 pnpm-lock.yaml
 .pnpm-store/
 AGENTS.md
-setup.md

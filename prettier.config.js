@@ -1,13 +1,13 @@
 /** @type {import('prettier').Config} */
 export default {
-  endOfLine: 'lf',
+  endOfLine: "lf",
   semi: true,
-  singleQuote: true,
+  singleQuote: false,
   tabWidth: 2,
-  trailingComma: 'es5',
+  trailingComma: "es5",
   printWidth: 80,
-  plugins: ['prettier-plugin-tailwindcss'],
-  tailwindStylesheet: 'packages/ui/src/styles/globals.css',
-  tailwindFunctions: ['cn', 'cva'],
-  arrowParens: 'always',
+  plugins: ["prettier-plugin-tailwindcss"],
+  tailwindStylesheet: "packages/ui/src/styles/globals.css",
+  tailwindFunctions: ["cn", "cva"],
+  arrowParens: "always",
 };

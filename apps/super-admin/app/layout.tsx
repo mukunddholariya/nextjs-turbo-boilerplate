@@ -1,31 +1,32 @@
-import { Geist_Mono, Public_Sans, Inter } from 'next/font/google';
+import type { ReactNode } from "react";
+import { Geist_Mono, Public_Sans, Inter } from "next/font/google";
 
-import '@workspace/ui/globals.css';
-import { ThemeProvider } from '@/components/theme-provider';
-import { cn } from '@workspace/ui/lib/utils';
+import "@workspace/ui/globals.css";
+import { ThemeProvider } from "@/components/theme-provider";
+import { cn } from "@workspace/ui/lib/utils";
 
-const interHeading = Inter({ subsets: ['latin'], variable: '--font-heading' });
+const interHeading = Inter({ subsets: ["latin"], variable: "--font-heading" });
 
-const publicSans = Public_Sans({ subsets: ['latin'], variable: '--font-sans' });
+const publicSans = Public_Sans({ subsets: ["latin"], variable: "--font-sans" });
 
 const fontMono = Geist_Mono({
-  subsets: ['latin'],
-  variable: '--font-mono',
+  subsets: ["latin"],
+  variable: "--font-mono",
 });
 
 export default function RootLayout({
   children,
 }: Readonly<{
-  children: React.ReactNode;
+  children: ReactNode;
 }>) {
   return (
     <html
       lang="en"
       suppressHydrationWarning
       className={cn(
-        'antialiased',
+        "antialiased",
         fontMono.variable,
-        'font-sans',
+        "font-sans",
         publicSans.variable,
         interHeading.variable
       )}

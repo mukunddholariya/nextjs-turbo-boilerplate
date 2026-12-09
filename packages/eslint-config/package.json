@@ -6,7 +6,9 @@
   "scripts": {
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "format": "prettier --write . --ignore-path ../../.prettierignore",
+    "format:check": "prettier --check . --ignore-path ../../.prettierignore"
   },
   "exports": {
     "./base": "./base.js",
@@ -14,6 +16,7 @@
     "./react-internal": "./react-internal.js"
   },
   "devDependencies": {
+    "@babel/core": "^8.1.4",
     "@eslint/js": "^9.22.0",
     "eslint-config-next": "16.4.6",
     "eslint": "^9.22.0",
@@ -23,7 +26,8 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-turbo": "^2.11.13",
     "eslint-plugin-unused-imports": "^4.3.0",
-    "typescript-eslint": "^8",
-    "typescript": "^5"
+    "globals": "^17.14.0",
+    "prettier": "^3.10.1",
+    "typescript-eslint": "^8"
   }
 }

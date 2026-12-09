@@ -1,5 +1,5 @@
 {
   "extends": "./base.json",
-  "include": ["typecheck.ts"],
+  "include": ["typecheck.d.ts"],
   "exclude": ["node_modules"]
 }
