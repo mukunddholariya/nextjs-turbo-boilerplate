@@ -15,17 +15,16 @@
   },
   "lint-staged": {
     "*.{js,jsx,ts,tsx,mjs,cjs,mts,cts}": [
-      "pnpm exec eslint --fix",
-      "pnpm exec prettier --write"
+      "eslint --fix",
+      "prettier --write"
     ],
     "*.{json,md,mdx,css,scss,yml,yaml}": [
-      "pnpm exec prettier --write"
+      "prettier --write"
     ]
   },
   "devDependencies": {
     "@workspace/eslint-config": "workspace:*",
     "@workspace/typescript-config": "workspace:*",
-    "eslint": "^9.39.5",
     "husky": "^9.1.7",
     "lint-staged": "^17.7.0",
     "prettier": "^3.10.1",
