@@ -1,3 +1,3 @@
-import { config } from "@workspace/eslint-config/base";
+import { baseConfig } from "@workspace/eslint-config/base";
 
-export default config;
+export default baseConfig;

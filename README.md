@@ -2,6 +2,9 @@
 
 This is a Next.js monorepo template with shadcn/ui.
 
+For a detailed workspace map, command reference, alias setup, and development
+conventions, see [Project Structure](./PROJECT_STRUCTURE.md).
+
 ## Adding components
 
 To add components to your app, run the following command at the root of your `web` app:

@@ -15,6 +15,7 @@
   },
   "dependencies": {
     "@phosphor-icons/react": "^2.1.10",
+    "@workspace/env": "workspace:*",
     "@workspace/ui": "workspace:*",
     "next": "catalog:",
     "next-themes": "catalog:",

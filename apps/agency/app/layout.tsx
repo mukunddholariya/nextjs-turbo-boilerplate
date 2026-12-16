@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import "@workspace/env/agency";
 import { Geist_Mono, Public_Sans, Inter } from "next/font/google";
 
 import "@workspace/ui/globals.css";
