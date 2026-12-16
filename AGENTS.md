@@ -28,7 +28,10 @@ Layout (verify against the actual repo before assuming):
 
 - `apps/agency`: agency-facing Next.js app (port 3000)
 - `apps/super-admin`: super-admin Next.js app (port 3001)
-- `packages/ui`: shared shadcn/ui components, imported as `@workspace/ui/...`
+- `packages/ui`: shared UI package, imported as `@workspace/ui/...`
+  - `src/components/`: shadcn-generated components (`@workspace/ui/components/*`)
+  - `src/primitives/`: hand-written layout and typography primitives (`@workspace/ui/primitives/*`)
+  - Always check this package before building any UI (see section 8, "Shared primitives and component reuse")
 - `packages/env`: validated environment variables, imported as `@workspace/env/<app>`
 - `packages/eslint-config`: shared ESLint flat config (`@workspace/eslint-config`)
 - `packages/typescript-config`: shared tsconfig bases (`@workspace/typescript-config`)
@@ -176,6 +179,48 @@ Both `../` and `./` imports are lint errors in TypeScript files (`no-restricted-
 - Styling uses Tailwind. Do not add a second styling system.
 - Do not import app code from `packages/ui`. Dependencies go one way: apps depend on packages, never the reverse.
 
+### Shared primitives and component reuse (mandatory)
+
+Before writing any UI, look in `packages/ui` for an existing component. Reuse it instead of writing new markup and utility classes. Do this even when the request does not mention it.
+
+**Lookup order**
+
+1. `@workspace/ui/primitives/*`: layout and typography.
+2. `@workspace/ui/components/*`: shadcn components.
+3. `apps/<app>/components/`: only for components that are specific to one app.
+4. If nothing fits, create the component (see "Creating a new primitive") rather than inlining one-off markup.
+
+**Available primitives** (verify against `packages/ui/src/primitives/` before assuming; the folder is the source of truth)
+
+| Need                                        | Use              | Import                                       |
+| ------------------------------------------- | ---------------- | -------------------------------------------- |
+| Page section with a centered, padded container | `SectionWrapper` | `@workspace/ui/primitives/section-wrapper`   |
+| Flex, grid or stack layout (gap, align, padding) | `Box`            | `@workspace/ui/primitives/box`               |
+| Headings (`h1` to `h6`)                     | `Heading`        | `@workspace/ui/primitives/heading`           |
+| Body, lead and muted text                   | `Text`           | `@workspace/ui/primitives/text`              |
+| Buttons                                     | `Button`         | `@workspace/ui/components/button`            |
+
+**Rules**
+
+- Wrap every page section in `SectionWrapper`. Do not hand-write `mx-auto max-w-* px-*` containers in pages.
+- Use `Box` for containers that exist only for layout. Use its props (`direction`, `gap`, `align`, `padding`) before adding utility classes. Use `as` to render a semantic element (`as="header"`, `as="ul"`) instead of wrapping it in an extra `div`.
+- Use `Heading` for headings and `Text` for paragraphs. Do not write raw `<h1>` to `<h6>` or `<p>` with font-size, weight or color classes in app code. When the visual size and the semantic level differ, use the primitive's `size` or `as` prop, and never skip heading levels for styling.
+- Use the shared `Button` for buttons. Do not style a raw `<button>` or an `<a>` to look like one.
+- Use `className` only for one-off adjustments. If the same override appears in two or more places, add a variant to the primitive instead.
+- Never copy a primitive into an app (for example `apps/agency/components/box.tsx`). Never create a second component that duplicates one in `packages/ui`.
+- A primitive change affects both apps. After editing one, run typecheck and build for `agency` and `super-admin`, not just `@workspace/ui`.
+- ESLint does not currently enforce these reuse rules. They are review rules, so follow them without being reminded.
+
+**Creating a new primitive**
+
+- Create it only when no existing primitive fits and it will be used in more than one place. Used by one app only: put it in `apps/<app>/components/`.
+- Place it in `packages/ui/src/primitives/<kebab-case-name>.tsx`. Do not put hand-written components in `src/components/`, which is reserved for shadcn-generated code.
+- Use a named export, `cn` from `@workspace/ui/lib/utils`, and `cva` from `class-variance-authority` for variants. Type props as `ComponentProps<"element">` (with `ElementType` for an `as` prop), imported by name. Never use the `React.` namespace, and never use relative imports.
+- Accept `className`, merge it last with `cn`, spread the remaining props onto the root element, and set a `data-slot` attribute.
+- Do not add `"use client"` unless the component needs state, effects or event handlers. Primitives must work as server components.
+- Use semantic design tokens (`bg-background`, `text-muted-foreground`, brand tokens from `globals.css`). Do not hardcode colors or spacing values that a token or variant already covers.
+- Update the table above and `PROJECT_STRUCTURE.md` when you add, rename or remove a primitive.
+
 ## 9. Dependencies
 
 - Add a dependency to the workspace that uses it, not to the root, unless it is repo-wide tooling (Prettier, ESLint, Turborepo, husky, lint-staged). The root needs `eslint` and `prettier` as `devDependencies` because lint-staged runs them from the root; without them, commits fail with `"eslint" is not recognized`.
@@ -245,6 +290,7 @@ Environment variables are validated at startup and build time by `packages/env` 
 ## 15. When in doubt
 
 - Look at how similar code in the repo already does it, and follow that.
+- Check `packages/ui` (`primitives/` and `components/`) for a component that already does the job before writing new UI.
 - Check the shared configs in `packages/eslint-config` and `packages/typescript-config` instead of assuming rules.
 - If a rule seems wrong for the task, do not work around it silently. Explain the conflict to the user and propose a change.
 - Keep the final summary short: what changed, which checks you ran (lint, typecheck, format, build, check:env), and anything the user must do manually.
